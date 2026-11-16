@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CamisFut02 — Camisetas de fútbol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-dark:#0A0A0B;
+    --pitch:#151516;
+    --pitch-bright:#1E1E20;
+    --chalk:#F2EEE4;
+    --gold:#C9A44C;
+    --gold-bright:#E0BC66;
+    --ink:#0A0A0B;
+    --line: rgba(201,164,76,0.18);
+    --card: #131313;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--pitch-dark);
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(201,164,76,0.06), transparent 55%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 90px);
+    color:var(--chalk);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Anton', sans-serif; letter-spacing:0.02em; text-transform:uppercase;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw;
+    background:rgba(11,61,36,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo-group{display:flex; align-items:center; gap:12px;}
+  .logo-img{
+    width:46px; height:46px; border-radius:50%;
+    object-fit:cover;
+    border:1px solid var(--line);
+  }
+  .logo{
+    display:flex; align-items:baseline; gap:6px;
+    font-size:26px;
+  }
+  .logo .num{color:var(--gold); font-size:26px;}
+  .cart-btn{
+    position:relative;
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    padding:11px 18px;
+    border-radius:2px;
+    font-weight:700;
+    font-family:'Work Sans', sans-serif;
+    cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    transition:transform .15s ease;
+  }
+  .cart-btn:hover{transform:translateY(-1px);}
+  .cart-count{
+    background:var(--ink); color:var(--gold);
+    border-radius:50%;
+    width:20px; height:20px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px;
+  }
+
+  #grid{display:block;}
+  .sub{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:26px; margin-bottom:44px;}
+  .cat-title{font-size:26px; margin:0 0 18px; color:var(--gold);}
+  .cat-title span{font-family:'Work Sans'; font-size:13px; color:rgba(245,243,234,0.45); letter-spacing:0;}
+  header{flex-wrap:wrap;}
+  .hdr-actions{display:flex; align-items:center; gap:10px;}
+  .search-btn{background:transparent; border:1px solid var(--gold); color:var(--gold); width:42px; height:42px; border-radius:2px; font-size:18px; cursor:pointer;}
+  .searchbar{display:none; flex-basis:100%; padding-top:12px;}
+  .searchbar.open{display:block;}
+  .searchbar input{width:100%; padding:12px 14px; font-size:16px; font-family:'Work Sans'; background:rgba(245,243,234,0.08); border:1px solid var(--line); color:var(--chalk); border-radius:2px;}
+  .searchbar input::placeholder{color:rgba(245,243,234,0.45);}
+
+  .menu{position:fixed; top:0; left:0; height:100%; width:min(320px,86vw); background:var(--pitch-dark); border-right:1px solid var(--line); transform:translateX(-100%); transition:transform .3s ease; z-index:100; display:flex; flex-direction:column;}
+  .menu.open{transform:translateX(0);}
+  .menu-list{flex:1; overflow-y:auto; padding:8px 0 30px;}
+  .menu-home,.acc-head,.acc-team{display:flex; justify-content:space-between; align-items:center; width:100%; background:none; border:none; color:var(--chalk); font-family:'Work Sans'; text-align:left; cursor:pointer;}
+  .menu-home,.acc-head{padding:15px 22px; font-size:16px; font-weight:700; border-bottom:1px solid var(--line);}
+  .acc-head span{color:var(--gold); transition:transform .2s;}
+  .acc.open .acc-head span{transform:rotate(180deg);}
+  .acc-body{display:none; background:rgba(255,255,255,0.03);}
+  .acc.open .acc-body{display:block;}
+  .acc-team{padding:11px 22px 11px 36px; font-size:14.5px; color:rgba(245,243,234,0.8);}
+  .acc-team:hover,.menu-home:hover,.acc-head:hover{color:var(--gold);}
+  .team-card{cursor:pointer;}
+  .logo-group .search-btn{margin-right:12px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:110px 5vw 90px;
+    text-align:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero::before{
+    content:"02";
+    position:absolute;
+    top:-40px; left:50%; transform:translateX(-50%);
+    font-family:'Anton', sans-serif;
+    font-size:min(48vw, 620px);
+    line-height:1;
+    color:rgba(255,255,255,0.035);
+    z-index:0;
+    pointer-events:none;
+  }
+  .hero-content{position:relative; z-index:1;}
+  .hero-logo{
+    width:120px; height:120px; border-radius:50%;
+    object-fit:cover;
+    border:1px solid var(--line);
+    margin-bottom:24px;
+    box-shadow:0 0 0 6px rgba(201,164,76,0.05);
+  }
+  .eyebrow{
+    color:var(--gold);
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    font-size:12px;
+    font-weight:600;
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(42px, 8vw, 92px);
+    margin:0 0 18px;
+    line-height:0.95;
+  }
+  .hero h1 span{color:var(--gold);}
+  .hero p{
+    max-width:520px;
+    margin:0 auto 34px;
+    color:rgba(245,243,234,0.75);
+    font-size:17px;
+    line-height:1.6;
+  }
+  .hero-cta{
+    display:inline-block;
+    background:transparent;
+    border:2px solid var(--gold);
+    color:var(--gold);
+    padding:14px 32px;
+    font-weight:700;
+    text-decoration:none;
+    letter-spacing:0.05em;
+    transition:all .2s ease;
+  }
+  .hero-cta:hover{background:var(--gold); color:var(--ink);}
+
+  /* ---------- CATALOG ---------- */
+  .catalog{padding:70px 5vw 100px;}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:40px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+    flex-wrap:wrap; gap:12px;
+  }
+  .section-head h2{font-size:clamp(30px,4vw,44px); margin:0;}
+  .section-head .tag{color:rgba(245,243,234,0.55); font-size:14px; max-width:320px; text-align:right;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:26px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .card:hover{transform:translateY(-4px); border-color:var(--gold);}
+  .jersey-wrap{
+    background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.06), transparent 60%), var(--pitch);
+    padding:26px 20px 10px;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .retro-flag{
+    position:absolute; top:12px; left:12px;
+    background:var(--gold); color:var(--ink);
+    font-size:11px; font-weight:700;
+    padding:3px 8px; border-radius:2px;
+    letter-spacing:0.04em;
+  }
+  .card-body{padding:18px 20px 22px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-body h3{margin:0; font-size:19px; font-family:'Work Sans'; font-weight:700;}
+  .card-body .meta{font-size:13px; color:rgba(245,243,234,0.55);}
+  .price-row{
+    margin-top:auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:10px;
+  }
+  .price{font-family:'Anton'; font-size:24px; color:var(--gold);}
+  .add-btn{
+    background:var(--chalk); color:var(--ink);
+    border:none; padding:10px 16px;
+    font-weight:700; border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .add-btn:hover{background:var(--gold);}
+
+  /* ---------- CART DRAWER ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+    z-index:90;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%;
+    width:min(420px, 100vw);
+    background:var(--pitch-dark);
+    border-left:1px solid var(--line);
+    transform:translateX(100%);
+    transition:transform .3s ease;
+    z-index:100;
+    display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    padding:22px 22px 18px;
+    display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .drawer-head h3{margin:0; font-size:22px;}
+  .close-btn{
+    background:none; border:none; color:var(--chalk);
+    font-size:22px; cursor:pointer; line-height:1;
+  }
+  .drawer-items{flex:1; overflow-y:auto; padding:16px 22px;}
+  .empty-cart{color:rgba(245,243,234,0.5); text-align:center; margin-top:60px; font-size:14px;}
+  .cart-item{
+    padding:14px 0; border-bottom:1px solid var(--line);
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .cart-item-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .cart-item-top h4{margin:0; font-size:15px;}
+  .cart-item-details{font-size:12.5px; color:rgba(245,243,234,0.6); line-height:1.5;}
+  .remove-btn{
+    background:none; border:none; color:#E8746B;
+    font-size:12px; cursor:pointer; text-decoration:underline;
+    padding:0; align-self:flex-start; margin-top:2px;
+  }
+  .item-price{font-family:'Anton'; color:var(--gold); font-size:16px; white-space:nowrap;}
+  .drawer-footer{
+    padding:20px 22px 26px;
+    border-top:1px solid var(--line);
+  }
+  .total-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:16px; font-size:17px; font-weight:700;
+  }
+  .total-row .amt{font-family:'Anton'; color:var(--gold); font-size:26px;}
+  .checkout-btn{
+    width:100%;
+    background:#25D366; color:#0E1A14;
+    border:none; padding:15px;
+    font-weight:700; font-size:15px;
+    border-radius:2px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:filter .15s ease;
+  }
+  .checkout-btn:hover{filter:brightness(1.08);}
+  .checkout-note{font-size:11.5px; color:rgba(245,243,234,0.45); margin-top:10px; text-align:center;}
+
+  /* ---------- MODAL (config camiseta) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6);
+    display:none; align-items:center; justify-content:center;
+    z-index:120; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--pitch-dark);
+    border:1px solid var(--line);
+    max-width:460px; width:100%;
+    max-height:88vh; overflow-y:auto;
+    border-radius:4px;
+    padding:26px 26px 24px;
+  }
+  .modal h3{margin:0 0 4px; font-size:22px;}
+  .modal .modal-sub{color:rgba(245,243,234,0.55); font-size:13px; margin-bottom:20px;}
+  .field{margin-bottom:18px;}
+  .field label.field-label{
+    display:block; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--gold); font-weight:700;
+    margin-bottom:8px;
+  }
+  .option-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .opt{
+    border:1px solid var(--line); background:transparent;
+    color:var(--chalk); padding:9px 14px; border-radius:2px;
+    cursor:pointer; font-size:13.5px; font-family:'Work Sans';
+    transition:all .15s ease;
+  }
+  .opt.selected{background:var(--gold); border-color:var(--gold); color:var(--ink); font-weight:700;}
+  .text-input{
+    width:100%; background:rgba(245,243,234,0.06);
+    border:1px solid var(--line); color:var(--chalk);
+    padding:10px 12px; border-radius:2px; font-size:14px;
+    font-family:'Work Sans'; margin-top:10px;
+  }
+  .text-input::placeholder{color:rgba(245,243,234,0.35);}
+  .modal-price{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-top:16px; border-top:1px solid var(--line); margin-top:6px;
+    font-size:15px; font-weight:700;
+  }
+  .modal-price .amt{font-family:'Anton'; color:var(--gold); font-size:24px;}
+  .modal-actions{display:flex; gap:10px; margin-top:20px;}
+  .btn-secondary{
+    flex:1; background:transparent; border:1px solid var(--line);
+    color:var(--chalk); padding:12px; border-radius:2px; cursor:pointer;
+    font-weight:600;
+  }
+  .btn-primary{
+    flex:2; background:var(--gold); border:none;
+    color:var(--ink); padding:12px; border-radius:2px; cursor:pointer;
+    font-weight:700;
+  }
+
+  footer{
+    padding:34px 5vw; text-align:center;
+    border-top:1px solid var(--line);
+    color:rgba(245,243,234,0.4); font-size:12.5px;
+  }
+
+  @media(max-width:520px){
+    header{padding:10px 12px; gap:0;}
+    .logo-group{gap:8px;}
+    .logo-group .search-btn{margin-right:0;}
+    .logo-img{display:none;}
+    .logo,.logo .num{font-size:20px;}
+    .search-btn{width:40px; height:40px; font-size:17px;}
+    .hdr-actions{gap:8px;}
+    .cart-btn{padding:9px 12px; gap:6px;}
+    .cart-label{display:none;}
+    .searchbar{padding-top:10px;}
+    .hero{padding:60px 5vw 50px;}
+    .hero-logo{width:90px; height:90px;}
+    .hero p{font-size:15px; margin-bottom:24px;}
+    .catalog{padding:36px 4vw 60px;}
+    .section-head{margin-bottom:24px;}
+    .section-head .tag{text-align:left; font-size:13px; max-width:none;}
+    .sub{grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:30px;}
+    .jersey-wrap{padding:16px 8px 6px;}
+    .jersey-wrap svg{width:100px; height:100px;}
+    .card-body{padding:12px 12px 14px; gap:6px;}
+    .card-body h3{font-size:14.5px; line-height:1.25;}
+    .card-body .meta{font-size:12px;}
+    .price-row{flex-direction:column; align-items:stretch; gap:8px;}
+    .price{font-size:19px;}
+    .add-btn{padding:9px 6px; font-size:12.5px;}
+    .cat-title{font-size:22px;}
+    .drawer{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-group">
+    <button type="button" class="search-btn" id="openMenu" aria-label="Menú">☰</button>
+    <img src="logo.png" alt="CamisFut02" class="logo-img">
+    <div class="logo display">CamisFut<span class="num">02</span></div>
+  </div>
+  <div class="hdr-actions">
+    <button type="button" class="search-btn" id="openSearch" aria-label="Buscar">🔍</button>
+    <button type="button" class="cart-btn" id="openCart">
+    🛒 <span class="cart-label">Carrito</span> <span class="cart-count" id="cartCount">0</span>
+  </button>
+  </div>
+  <div class="searchbar" id="searchbar"><input type="search" id="q" placeholder="Buscar equipo, liga o selección..." autocomplete="off"></div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <img src="logo.png" alt="CamisFut02" class="hero-logo">
+    <div class="eyebrow">Vestuario oficial · Edición coleccionista</div>
+    <h1 class="display">Tu camiseta,<br>tu <span>dorsal</span>.</h1>
+    <p>Fan version, player version o ediciones retro. Elige talla, parches y personalización, y tramita tu pedido directo por WhatsApp.</p>
+    <a href="#catalogo" class="hero-cta">Ver catálogo</a>
+  </div>
+</section>
+
+<section class="catalog" id="catalogo">
+  <div class="section-head">
+    <h2 class="display" id="secTitle">El vestuario</h2>
+    <div class="tag" id="secTag"></div><button type="button" class="btn-secondary" id="backBtn" style="display:none;flex:none;padding:10px 16px">← Inicio</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>
+  CamisFut02 — Los pedidos se tramitan por WhatsApp al +34 632 96 74 12. Los colores en pantalla pueden variar ligeramente.
+</footer>
+
+<aside class="menu" id="menu">
+  <div class="drawer-head"><h3 class="display">Ligas</h3><button type="button" class="close-btn" id="closeMenu">✕</button></div>
+  <div class="menu-list" id="menuList"></div>
+</aside>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3 class="display">Tu carrito</h3>
+    <button type="button" class="close-btn" id="closeCart">✕</button>
+  </div>
+  <div class="drawer-items" id="drawerItems">
+    <div class="empty-cart">Tu carrito está vacío.<br>Añade alguna camiseta del vestuario.</div>
+  </div>
+  <div class="drawer-footer">
+    <div class="total-row"><span>Total</span><span class="amt" id="cartTotal">0€</span></div>
+    <button type="button" class="checkout-btn" id="checkoutBtn">
+      Tramitar pedido por WhatsApp
+    </button>
+    <div class="checkout-note">Se abrirá WhatsApp con tu pedido ya redactado para enviarlo.</div>
+  </div>
+</aside>
+
+<!-- CONFIG MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle" class="display"></h3>
+    <div class="modal-sub" id="modalSub"></div>
+
+    <div class="field">
+      <label class="field-label">Versión</label>
+      <div class="option-row" id="versionOpts">
+        <button type="button" class="opt selected" data-val="Fan Version">Fan Version</button>
+        <button type="button" class="opt" data-val="Player Version">Player Version</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Talla</label>
+      <div class="option-row" id="tallaOpts">
+        <button type="button" class="opt" data-val="S">S</button>
+        <button type="button" class="opt selected" data-val="M">M</button>
+        <button type="button" class="opt" data-val="L">L</button>
+        <button type="button" class="opt" data-val="XL">XL</button>
+        <button type="button" class="opt" data-val="XXL">XXL</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">¿Parches?</label>
+      <div class="option-row" id="parchesOpts">
+        <button type="button" class="opt selected" data-val="no">No</button>
+        <button type="button" class="opt" data-val="si">Sí</button>
+      </div>
+      <input type="text" class="text-input" id="parchesTexto" placeholder="Escribe qué parches quieres" style="display:none;">
+    </div>
+
+    <div class="field">
+      <label class="field-label">¿Nombre y dorsal?</label>
+      <div class="option-row" id="nombreOpts">
+        <button type="button" class="opt selected" data-val="no">No</button>
+        <button type="button" class="opt" data-val="si">Sí</button>
+      </div>
+      <input type="text" class="text-input" id="nombreTexto" placeholder="Escribe nombre y número, ej: MESSI 10" style="display:none;">
+    </div>
+
+    <div class="modal-price">
+      <span>Precio</span>
+      <span class="amt" id="modalPrice">17€</span>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="modalCancel">Cancelar</button>
+      <button type="button" class="btn-primary" id="modalAdd">Añadir al carrito</button>
+    </div>
+    <div id="modalError" style="display:none; color:#E8746B; font-size:12.5px; margin-top:12px; text-align:center;"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- CATÁLOGO ---------- */
+// Colores por producto para dibujar la camiseta en SVG (sin usar fotos con derechos de autor)
+const products = [
+  { id:4, cat:"La Liga", name:"Real Madrid", meta:"Local 26/27", primary:"#FFFFFF", secondary:"#1A2A5E", retro:false },
+  { id:5, cat:"La Liga", name:"FC Barcelona", meta:"Local 26/27", primary:"#A50044", secondary:"#004D98", retro:false },
+  { id:6, cat:"Premier League", name:"Manchester City", meta:"Local 26/27", primary:"#6CABDD", secondary:"#1C2C5B", retro:false },
+  { id:7, cat:"Bundesliga", name:"Bayern Múnich", meta:"Local 26/27", primary:"#DC052D", secondary:"#0066B2", retro:false },
+  { id:1, cat:"Selecciones", name:"España", meta:"Local 25/26", primary:"#C60B1E", secondary:"#FFC400", retro:false },
+  { id:2, cat:"Selecciones", name:"Argentina", meta:"Local 25/26", primary:"#75AADB", secondary:"#FFFFFF", retro:false },
+  { id:3, cat:"Selecciones", name:"Brasil", meta:"Local 25/26 · Local", primary:"#FFDF00", secondary:"#009739", retro:false },
+  { id:8, cat:"Selecciones", name:"Francia", meta:"Local 25/26", primary:"#0055A4", secondary:"#EF4135", retro:false },
+  { id:9, cat:"Retro", name:"Brasil 2002", meta:"Edición retro", primary:"#FFDF00", secondary:"#009739", retro:true },
+  { id:10, cat:"Retro", name:"España 1994", meta:"Edición retro", primary:"#B71C2B", secondary:"#F5F3EA", retro:true },
+];
+
+// Camisetas añadidas por liga / selección (L=La Liga, S=Segunda, P=Premier, I=Serie A, B=Bundesliga, F=Ligue 1, N=Selecciones)
+const CATS = {L:'La Liga', S:'Segunda División', P:'Premier League', I:'Serie A', B:'Bundesliga', F:'Ligue 1', N:'Selecciones'};
+const RAW = `L|Atlético de Madrid|#CB3524|#272E61
+L|Athletic Club|#EE2523|#FFFFFF
+L|Real Sociedad|#0067B1|#FFFFFF
+L|Villarreal|#FFE667|#005187
+L|Real Betis|#0BB363|#FFFFFF
+L|Sevilla|#FFFFFF|#D4001F
+L|Valencia|#FFFFFF|#000000
+L|Girona|#E21B22|#FFFFFF
+L|Celta de Vigo|#8AC3EE|#FFFFFF
+L|Osasuna|#D91A21|#0A346F
+L|Getafe|#005999|#FFFFFF
+L|Rayo Vallecano|#FFFFFF|#E53027
+L|Mallorca|#E20613|#000000
+L|Alavés|#0761AF|#FFFFFF
+L|Espanyol|#007FC8|#FFFFFF
+L|Levante|#A6192E|#1E3A8A
+L|Elche|#FFFFFF|#00924A
+L|Real Oviedo|#1B4F9C|#FFFFFF
+S|Racing de Santander|#00A650|#FFFFFF
+S|Deportivo de La Coruña|#0A3A8C|#FFFFFF
+S|Almería|#D6001C|#FFFFFF
+S|Málaga|#6CB4E4|#FFFFFF
+S|Las Palmas|#FFE000|#0059A9
+S|Castellón|#000000|#FFFFFF
+S|Burgos|#FFFFFF|#000000
+S|Eibar|#8F1D2C|#1F3A8A
+S|Albacete|#FFFFFF|#C8102E
+S|Cádiz|#FFE100|#003DA5
+S|Granada|#C8102E|#FFFFFF
+S|Córdoba|#1E8449|#FFFFFF
+S|Sporting de Gijón|#E2001A|#FFFFFF
+S|Leganés|#00923F|#FFFFFF
+S|Real Valladolid|#6A1B9A|#FFFFFF
+S|Mirandés|#D5001C|#000000
+S|Huesca|#8B1D3B|#1F4E9B
+S|Cultural Leonesa|#FFFFFF|#C8102E
+S|Real Zaragoza|#FFFFFF|#0A3A8C
+S|Real Sociedad B|#0067B1|#FFFFFF
+S|Andorra|#1D3E8F|#FFD100
+S|Ceuta|#FFFFFF|#000000
+P|Arsenal|#EF0107|#FFFFFF
+P|Aston Villa|#670E36|#95BFE5
+P|Bournemouth|#DA291C|#000000
+P|Brentford|#E30613|#FFFFFF
+P|Brighton|#0057B8|#FFFFFF
+P|Burnley|#6C1D45|#99D6EA
+P|Chelsea|#034694|#FFFFFF
+P|Crystal Palace|#1B458F|#C4122E
+P|Everton|#003399|#FFFFFF
+P|Fulham|#FFFFFF|#000000
+P|Leeds United|#FFFFFF|#1D428A
+P|Liverpool|#C8102E|#FFFFFF
+P|Manchester United|#DA291C|#FBE122
+P|Newcastle United|#FFFFFF|#000000
+P|Nottingham Forest|#DD0000|#FFFFFF
+P|Sunderland|#EB172B|#FFFFFF
+P|Tottenham|#FFFFFF|#132257
+P|West Ham|#7A263A|#1BB1E7
+P|Wolverhampton|#FDB913|#000000
+I|Atalanta|#1E71B8|#000000
+I|Bologna|#1A2F5E|#A21C26
+I|Cagliari|#A51E36|#00205B
+I|Como|#1E4DA1|#FFFFFF
+I|Cremonese|#C8102E|#7A7A7A
+I|Fiorentina|#5B2A86|#FFFFFF
+I|Genoa|#A6192E|#0A2A5E
+I|Hellas Verona|#FFDD00|#0A2A5E
+I|Inter de Milán|#0068A8|#000000
+I|Juventus|#FFFFFF|#000000
+I|Lazio|#87CEEB|#FFFFFF
+I|Lecce|#F7D117|#C8102E
+I|AC Milan|#FB090B|#000000
+I|Napoli|#12A0D7|#FFFFFF
+I|Parma|#FFFFFF|#FFD100
+I|Pisa|#000000|#1F4E9B
+I|Roma|#8E1F2F|#F0BC42
+I|Sassuolo|#00A859|#000000
+I|Torino|#8B1D2C|#FFFFFF
+I|Udinese|#FFFFFF|#000000
+B|Augsburgo|#BA3733|#FFFFFF
+B|Union Berlín|#EB1923|#FFFFFF
+B|Werder Bremen|#1D9053|#FFFFFF
+B|Borussia Dortmund|#FDE100|#000000
+B|Eintracht Frankfurt|#E1000F|#000000
+B|Friburgo|#FFFFFF|#000000
+B|Hamburgo|#FFFFFF|#0A3A8C
+B|Heidenheim|#E2001A|#1F4E9B
+B|Hoffenheim|#1961B5|#FFFFFF
+B|Colonia|#FFFFFF|#ED1C24
+B|RB Leipzig|#FFFFFF|#DD0741
+B|Bayer Leverkusen|#E32221|#000000
+B|Borussia Mönchengladbach|#FFFFFF|#00A650
+B|Mainz 05|#C3141E|#FFFFFF
+B|St. Pauli|#5C3A21|#FFFFFF
+B|Stuttgart|#FFFFFF|#E32219
+B|Wolfsburgo|#65B32E|#FFFFFF
+F|Paris Saint-Germain|#004170|#DA291C
+F|Olympique de Marsella|#FFFFFF|#2FAEE0
+F|Olympique de Lyon|#FFFFFF|#1B3F94
+F|AS Mónaco|#E31B23|#FFFFFF
+F|Lille|#D01F2B|#1B2A5C
+F|Niza|#E2001A|#000000
+F|Lens|#FFCC00|#E2001A
+F|Rennes|#E2001A|#000000
+F|Estrasburgo|#0079C1|#FFFFFF
+F|Nantes|#FFE000|#00A859
+F|Toulouse|#5B2C83|#FFFFFF
+F|Brest|#E2001A|#FFFFFF
+F|Auxerre|#FFFFFF|#0A3A8C
+F|Angers|#000000|#FFFFFF
+F|Le Havre|#7FB2E5|#1B3F94
+F|Lorient|#F58220|#000000
+F|Metz|#8B1D2C|#FFFFFF
+F|Paris FC|#1B3F94|#FFFFFF
+N|Portugal|#C8102E|#006600
+N|Alemania|#FFFFFF|#000000
+N|Inglaterra|#FFFFFF|#1C2C5B
+N|Italia|#0064AA|#FFFFFF
+N|Países Bajos|#FF6600|#000000
+N|Bélgica|#E30613|#FFD100
+N|Croacia|#FFFFFF|#E30613
+N|Uruguay|#75AADB|#000000
+N|Colombia|#FCD116|#003893
+N|México|#006847|#FFFFFF
+N|Estados Unidos|#FFFFFF|#1C2C5B
+N|Marruecos|#C1272D|#006233
+N|Japón|#1C2C8C|#FFFFFF
+N|Senegal|#FFFFFF|#00853F
+N|Costa de Marfil|#F77F00|#009E60
+N|Corea del Sur|#C8102E|#FFFFFF`;
+RAW.split('\n').forEach((line,i)=>{
+  const [c,name,primary,secondary] = line.split('|');
+  if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())) return; // no duplicar
+  products.push({ id:100+i, cat:CATS[c], name, meta:(c==='N'?'Local 25/26':'Local 26/27'), primary, secondary, retro:false });
+});
+const ORDER = ['La Liga','Segunda División','Premier League','Serie A','Bundesliga','Ligue 1','Selecciones','Retro'];
+
+// Local + Visitante + Tercera: las 2ª y 3ª se generan a partir de los colores del equipo (aproximadas)
+// Colores reales (26/27) de visitante y tercera: [primario, secundario]; null = automático
+// Equipos sin tercera equipación en 26/27 (las selecciones solo la tienen México, y algunos clubes no la sacan)
+const NO_THIRD = ['Hellas Verona','Angers','Nantes','Toulouse'];
+const hasThird = p => !NO_THIRD.includes(p.name) && (p.cat!=='Selecciones' || p.name==='México');
+const HOME_PAT = { 'Atlético de Madrid':'#FFFFFF', 'FC Barcelona':'#004D98' }; // local a rayas verticales: color de la 2ª raya
+const KITS = {
+  'Real Madrid':[['#2F5D46','#F2EBD9'],['#E0568C','#F2EBD9']],
+  'FC Barcelona':[['#4A2C8A','#C9A44C'],['#A9D8B8','#1D3A8A']],
+  'Manchester United':[['#1F4FB5','#FFFFFF'],null],
+  'Arsenal':[null,['#F4D03F','#1B2A5E']],
+  'Liverpool':[['#FFFFFF','#C8102E'],['#111111','#7A1F2B']],
+  'Manchester City':[['#111111','#F2E4A0'],['#FFFFFF','#6CABDD']],
+  'Chelsea':[['#111111','#E3B73C'],['#FFFFFF','#1F4FB5']],
+  'Argentina':[['#14284B','#D9B04A'],null],
+  'Brasil':[['#14284B','#2F6FB7'],null],
+  'Francia':[['#A7DCCB','#B8733A'],null],
+  'Atlético de Madrid':[['#111111','#C8F400'],['#C5C9CF','#1D3A8A','h','#CB3524']]
+};
+function lum(h){const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;}
+products.slice().forEach(p=>{
+  if(p.retro) return;
+  const s = p.cat==='Selecciones' ? '25/26' : '26/27';
+  p.kit='Local'; p.meta='Local '+s;
+  if(HOME_PAT[p.name]){ p.pat='v'; p.c2=HOME_PAT[p.name]; }
+  const light = lum(p.primary)>0.7;
+  let away = light ? {primary: lum(p.secondary)<0.35 ? p.secondary : '#1A1A1A', secondary:'#FFFFFF'} : {primary:'#FFFFFF', secondary:p.primary};
+  let third = light ? {primary: lum(p.secondary)>0.2 ? p.secondary : '#5B2A86', secondary:'#FFFFFF'} : {primary:'#14171C', secondary: lum(p.primary)>0.25 ? p.primary : p.secondary};
+  const ov = KITS[p.name] || [];
+  if(ov[0]) away = {primary:ov[0][0], secondary:ov[0][1], pat:ov[0][2], c2:ov[0][3]};
+  if(ov[1]) third = {primary:ov[1][0], secondary:ov[1][1], pat:ov[1][2], c2:ov[1][3]};
+  [['Visitante',away],['Tercera',third]].filter(([kit])=>kit!=='Tercera' || hasThird(p)).forEach(([kit,c],k)=>products.push({id:1000+p.id*2+k, cat:p.cat, name:p.name, kit, meta:kit+' '+s, primary:c.primary, secondary:c.secondary, pat:c.pat, c2:c.c2, retro:false}));
+});
+
+const PRECIO_NORMAL = 15;
+const PRECIO_RETRO = 20;
+const EXTRA_PLAYER = 2;
+const EXTRA_PARCHES = 1;
+const EXTRA_NOMBRE = 1;
+
+function jerseySvg(primary, secondary, pat, c2){
+  const body = "M60 20 L40 45 L15 65 L35 95 L55 82 L55 175 Q100 190 145 175 L145 82 L165 95 L185 65 L160 45 L140 20 Q125 40 100 40 Q75 40 60 20 Z";
+  let stripes = '';
+  if(pat==='v'){ for(let x=19;x<185;x+=24) stripes += `<rect x="${x}" y="10" width="12" height="185" fill="${c2}"/>`; }
+  if(pat==='h'){ for(let y=62;y<175;y+=22) stripes += `<rect x="10" y="${y}" width="180" height="7" fill="${c2}"/>`; }
+  return `
+  <svg width="150" height="150" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="jb"><path d="${body}"/></clipPath></defs>
+    <path d="${body}" fill="${primary}"/>
+    ${stripes ? `<g clip-path="url(#jb)">${stripes}</g>` : ''}
+    <path d="${body}" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="2"/>
+    <path d="M60 20 L40 45 L15 65 L35 95 L55 82" fill="none" stroke="${secondary}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M140 20 L160 45 L185 65 L165 95 L145 82" fill="none" stroke="${secondary}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M78 24 Q100 48 122 24 Q124 34 100 42 Q76 34 78 24 Z" fill="${secondary}"/>
+    <rect x="55" y="80" width="90" height="8" fill="${secondary}" opacity="0.85"/>
+  </svg>`;
+}
+
+// Precio base mostrado en la tarjeta (sin extras): retro es fijo, normal es el mínimo (fan version, sin parches ni dorsal)
+function basePriceFor(p){ return p.retro ? PRECIO_RETRO : PRECIO_NORMAL; }
+
+// Precio real según las opciones elegidas en el modal
+function calcPrice(product, sel){
+  if(product.retro) return PRECIO_RETRO; // la retro tiene precio fijo, sin extras
+  let price = PRECIO_NORMAL;
+  if(sel.version === 'Player Version') price += EXTRA_PLAYER;
+  if(sel.parches === 'si') price += EXTRA_PARCHES;
+  if(sel.nombre === 'si') price += EXTRA_NOMBRE;
+  return price;
+}
+
+const grid = document.getElementById('grid');
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
+const FEATURED = ['Real Madrid','FC Barcelona','Atlético de Madrid','Manchester City','Liverpool','Arsenal','Manchester United','Chelsea','Bayern Múnich','Borussia Dortmund','Paris Saint-Germain','Juventus','Inter de Milán','AC Milan','España','Argentina','Brasil','Francia','Portugal','Inglaterra'];
+const teamKits = n => products.filter(p=>p.name===n);
+function jerseyBox(p){ return `<div class="jersey-wrap">${p.retro ? '<div class="retro-flag">RETRO</div>' : ''}${jerseySvg(p.primary, p.secondary, p.pat, p.c2)}</div>`; }
+function teamCard(n){
+  const k = teamKits(n), p = k[0];
+  return `<div class="card team-card" data-team="${n}">${jerseyBox(p)}<div class="card-body"><h3>${n}</h3><div class="meta">${p.cat} · ${k.length} camiseta${k.length>1?'s':''}</div><div class="price-row"><span class="price">Desde ${basePriceFor(p)}€</span><button type="button" class="add-btn" data-team="${n}">Ver camisetas</button></div></div></div>`;
+}
+function kitCard(p){
+  return `<div class="card">${jerseyBox(p)}<div class="card-body"><h3>${p.name}</h3><div class="meta">${p.meta}</div><div class="price-row"><span class="price">${p.retro ? '' : 'Desde '}${basePriceFor(p)}€</span><button type="button" class="add-btn" data-id="${p.id}">Personalizar</button></div></div></div>`;
+}
+const secTitle = document.getElementById('secTitle'), secTag = document.getElementById('secTag'), backBtn = document.getElementById('backBtn');
+function setView(title, tag, html, back){
+  secTitle.textContent = title; secTag.textContent = tag; backBtn.style.display = back ? 'block' : 'none';
+  grid.innerHTML = html;
+}
+function showHome(){ setView('Los grandes del fútbol','Elige un equipo para ver todas sus camisetas, o abre el menú para ver las ligas.','<div class="sub">'+FEATURED.filter(n=>teamKits(n).length).map(teamCard).join('')+'</div>', false); }
+function showTeam(n){ const k = teamKits(n); setView(n, k[0].cat, '<div class="sub">'+k.map(kitCard).join('')+'</div>', true); }
+function showSearch(q){
+  const t = norm(q), names = [...new Set(products.filter(p=>norm(p.name+p.cat).includes(t)).map(p=>p.name))];
+  setView('Resultados','Búsqueda: '+q, names.length ? '<div class="sub">'+names.map(teamCard).join('')+'</div>' : '<div class="empty-cart">No hay camisetas que coincidan con tu búsqueda.</div>', true);
+}
+function goCatalog(){ document.getElementById('catalogo').scrollIntoView({behavior:'smooth'}); }
+grid.addEventListener('click', e=>{
+  const el = e.target.closest('[data-team]');
+  if(el){ showTeam(el.getAttribute('data-team')); goCatalog(); }
+});
+backBtn.addEventListener('click', ()=>{ searchInput.value=''; showHome(); });
+
+/* ---------- MENÚ LATERAL (ligas → equipos) ---------- */
+const menu = document.getElementById('menu');
+function openMenu(){ menu.classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeMenu(){ menu.classList.remove('open'); if(!drawer.classList.contains('open')) document.getElementById('overlay').classList.remove('open'); }
+document.getElementById('openMenu').addEventListener('click', openMenu);
+document.getElementById('closeMenu').addEventListener('click', closeMenu);
+let mh = '<button type="button" class="menu-home" data-home="1">Inicio</button>';
+ORDER.forEach(cat=>{
+  const names = [...new Set(products.filter(p=>p.cat===cat).map(p=>p.name))];
+  mh += `<div class="acc"><button type="button" class="acc-head" data-cat="1">${cat}<span>▾</span></button><div class="acc-body">${names.map(n=>`<button type="button" class="acc-team" data-team="${n}">${n}</button>`).join('')}</div></div>`;
+});
+document.getElementById('menuList').innerHTML = mh;
+document.getElementById('menuList').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.cat) b.parentElement.classList.toggle('open');
+  else if(b.dataset.team){ showTeam(b.dataset.team); closeMenu(); goCatalog(); }
+  else if(b.dataset.home){ searchInput.value=''; showHome(); closeMenu(); goCatalog(); }
+});
+
+/* ---------- BUSCADOR ---------- */
+const searchbar = document.getElementById('searchbar');
+const searchInput = document.getElementById('q');
+document.getElementById('openSearch').addEventListener('click', ()=>{
+  searchbar.classList.toggle('open');
+  if(searchbar.classList.contains('open')) searchInput.focus();
+  else if(searchInput.value){ searchInput.value=''; showHome(); }
+});
+searchInput.addEventListener('input', e=>{
+  const v = e.target.value.trim();
+  if(v){ showSearch(v); goCatalog(); } else showHome();
+});
+showHome();
+
+/* ---------- CARRITO (estado en memoria) ---------- */
+let cart = [];
+let currentProduct = null;
+
+const overlay = document.getElementById('overlay');
+const drawer = document.getElementById('drawer');
+const openCartBtn = document.getElementById('openCart');
+const closeCartBtn = document.getElementById('closeCart');
+const drawerItems = document.getElementById('drawerItems');
+const cartCount = document.getElementById('cartCount');
+const cartTotal = document.getElementById('cartTotal');
+
+function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+openCartBtn.addEventListener('click', openDrawer);
+closeCartBtn.addEventListener('click', closeDrawer);
+overlay.addEventListener('click', ()=>{ closeDrawer(); closeModal(); closeMenu(); });
+
+function renderCart(){
+  cartCount.textContent = cart.length;
+  if(cart.length === 0){
+    drawerItems.innerHTML = '<div class="empty-cart">Tu carrito está vacío.<br>Añade alguna camiseta del vestuario.</div>';
+    cartTotal.textContent = '0€';
+    return;
+  }
+  drawerItems.innerHTML = '';
+  let total = 0;
+  cart.forEach(item=>{
+    total += item.price;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <div class="cart-item-top">
+        <h4>${item.name}${item.retro ? ' (Retro)' : ''}</h4>
+        <span class="item-price">${item.price}€</span>
+      </div>
+      <div class="cart-item-details">
+        ${item.version} · Talla ${item.talla}<br>
+        Parches: ${item.parches === 'si' ? ('Sí — ' + item.parchesTexto) : 'No'}<br>
+        Nombre y dorsal: ${item.nombre === 'si' ? ('Sí — ' + item.nombreTexto) : 'No'}
+      </div>
+      <button type="button" class="remove-btn" data-cid="${item.cid}">Quitar</button>
+    `;
+    drawerItems.appendChild(div);
+  });
+  cartTotal.textContent = total + '€';
+
+  document.querySelectorAll('.remove-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const cid = e.target.getAttribute('data-cid');
+      cart = cart.filter(i=>i.cid !== cid);
+      renderCart();
+    });
+  });
+}
+
+/* ---------- MODAL DE PERSONALIZACIÓN ---------- */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalSub = document.getElementById('modalSub');
+const modalPrice = document.getElementById('modalPrice');
+const modalCancel = document.getElementById('modalCancel');
+const modalAdd = document.getElementById('modalAdd');
+
+let selection = { version:'Fan Version', talla:'M', parches:'no', parchesTexto:'', nombre:'no', nombreTexto:'' };
+
+function setupOptionGroup(containerId, key){
+  const container = document.getElementById(containerId);
+  container.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      container.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selection[key] = btn.getAttribute('data-val');
+      toggleTextInputs();
+      updateModalPrice();
+    });
+  });
+}
+
+function updateModalPrice(){
+  if(!currentProduct) return;
+  modalPrice.textContent = calcPrice(currentProduct, selection) + '€';
+}
+setupOptionGroup('versionOpts','version');
+setupOptionGroup('tallaOpts','talla');
+setupOptionGroup('parchesOpts','parches');
+setupOptionGroup('nombreOpts','nombre');
+
+const parchesTextoInput = document.getElementById('parchesTexto');
+const nombreTextoInput = document.getElementById('nombreTexto');
+
+function toggleTextInputs(){
+  parchesTextoInput.style.display = selection.parches === 'si' ? 'block' : 'none';
+  nombreTextoInput.style.display = selection.nombre === 'si' ? 'block' : 'none';
+}
+parchesTextoInput.addEventListener('input', e=> selection.parchesTexto = e.target.value);
+nombreTextoInput.addEventListener('input', e=> selection.nombreTexto = e.target.value);
+
+function openModal(product){
+  currentProduct = product;
+  selection = { version:'Fan Version', talla:'M', parches:'no', parchesTexto:'', nombre:'no', nombreTexto:'' };
+  document.querySelectorAll('#versionOpts .opt').forEach(b=>b.classList.toggle('selected', b.getAttribute('data-val')==='Fan Version'));
+  document.querySelectorAll('#tallaOpts .opt').forEach(b=>b.classList.toggle('selected', b.getAttribute('data-val')==='M'));
+  document.querySelectorAll('#parchesOpts .opt').forEach(b=>b.classList.toggle('selected', b.getAttribute('data-val')==='no'));
+  document.querySelectorAll('#nombreOpts .opt').forEach(b=>b.classList.toggle('selected', b.getAttribute('data-val')==='no'));
+  parchesTextoInput.value=''; nombreTextoInput.value='';
+  toggleTextInputs();
+  document.getElementById('modalError').style.display = 'none';
+
+  modalTitle.textContent = product.name + (product.kit ? ' · ' + product.kit : '');
+  modalSub.textContent = product.meta + (product.retro ? ' · Edición retro, precio fijo' : ' · Player version, parches y dorsal suman precio');
+  updateModalPrice();
+  modalOverlay.classList.add('open');
+}
+function closeModal(){ modalOverlay.classList.remove('open'); currentProduct = null; }
+
+document.getElementById('grid').addEventListener('click', (e)=>{
+  if(e.target.classList.contains('add-btn')){
+    const id = parseInt(e.target.getAttribute('data-id'));
+    const product = products.find(p=>p.id === id);
+    openModal(product);
+  }
+});
+
+modalCancel.addEventListener('click', closeModal);
+
+modalAdd.addEventListener('click', ()=>{
+  if(!currentProduct) return;
+  const errorBox = document.getElementById('modalError');
+  errorBox.style.display = 'none';
+
+  if(selection.parches === 'si' && !selection.parchesTexto.trim()){
+    errorBox.textContent = 'Por favor, indica qué parches quieres.';
+    errorBox.style.display = 'block';
+    return;
+  }
+  if(selection.nombre === 'si' && !selection.nombreTexto.trim()){
+    errorBox.textContent = 'Por favor, indica el nombre y dorsal que quieres.';
+    errorBox.style.display = 'block';
+    return;
+  }
+  cart.push({
+    cid: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+    name: currentProduct.name + (currentProduct.kit ? ' · ' + currentProduct.kit : ''),
+    retro: currentProduct.retro,
+    price: calcPrice(currentProduct, selection),
+    version: selection.version,
+    talla: selection.talla,
+    parches: selection.parches,
+    parchesTexto: selection.parchesTexto.trim(),
+    nombre: selection.nombre,
+    nombreTexto: selection.nombreTexto.trim(),
+  });
+  renderCart();
+  closeModal();
+  openDrawer();
+});
+
+/* ---------- CHECKOUT → WHATSAPP ---------- */
+const WHATSAPP_NUMBER = '34632967412';
+
+document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+  if(cart.length === 0){
+    drawerItems.innerHTML = '<div class="empty-cart">Tu carrito está vacío.<br>Añade alguna camiseta antes de tramitar el pedido.</div>';
+    return;
+  }
+  let msg = `¡Hola CamisFut02! Quiero hacer el siguiente pedido:\n\n`;
+  let total = 0;
+  cart.forEach((item, i)=>{
+    total += item.price;
+    msg += `${i+1}. ${item.name}${item.retro ? ' (Retro)' : ''} — ${item.version}\n`;
+    msg += `   Talla: ${item.talla}\n`;
+    msg += `   Parches: ${item.parches === 'si' ? item.parchesTexto : 'No'}\n`;
+    msg += `   Nombre y dorsal: ${item.nombre === 'si' ? item.nombreTexto : 'No'}\n`;
+    msg += `   Precio: ${item.price}€\n\n`;
+  });
+  msg += `TOTAL: ${total}€`;
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.location.href = url;
+});
+</script>
+
+</body>
+</html>
