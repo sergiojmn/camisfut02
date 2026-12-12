@@ -509,6 +509,7 @@ const products = [
   { id:9, cat:"Retro", name:"Brasil 2002", meta:"Edición retro", primary:"#FFDF00", secondary:"#009739", retro:true },
   { id:10, cat:"Retro", name:"España 1994", meta:"Edición retro", primary:"#B71C2B", secondary:"#F5F3EA", retro:true },
   { id:11, cat:"Retro", name:"Real Madrid 99/00", meta:"Edición retro 99/00", primary:"#FFFFFF", secondary:"#1A2A5E", retro:true },
+  { id:12, cat:"La Liga", name:"Real Madrid 23/24", meta:"Local 23/24", primary:"#FFFFFF", secondary:"#C9A227", pat:"trim", fixed:true, retro:false },
 ];
 
 // Camisetas añadidas por liga / selección (L=La Liga, S=Segunda, P=Premier, I=Serie A, B=Bundesliga, F=Ligue 1, N=Selecciones)
@@ -671,7 +672,7 @@ const KITS = {
 };
 function lum(h){const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;}
 products.slice().forEach(p=>{
-  if(p.retro) return;
+  if(p.retro || p.fixed) return;
   const s = p.cat==='Selecciones' ? '25/26' : '26/27';
   p.kit='Local'; p.meta='Local '+s;
   if(HOME_PAT[p.name]){ p.pat='v'; p.c2=HOME_PAT[p.name]; }
@@ -701,8 +702,8 @@ function jerseySvg(primary, secondary, pat, c2){
     <path d="${body}" fill="${primary}"/>
     ${stripes ? `<g clip-path="url(#jb)">${stripes}</g>` : ''}
     <path d="${body}" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="2"/>
-    <path d="M60 20 L40 45 L15 65 L35 95 L55 82" fill="none" stroke="${secondary}" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M140 20 L160 45 L185 65 L165 95 L145 82" fill="none" stroke="${secondary}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M60 20 L40 45 L15 65 L35 95 L55 82" fill="none" stroke="${pat==='trim' ? primary : secondary}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M140 20 L160 45 L185 65 L165 95 L145 82" fill="none" stroke="${pat==='trim' ? primary : secondary}" stroke-width="6" stroke-linejoin="round"/>
     <path d="M78 24 Q100 48 122 24 Q124 34 100 42 Q76 34 78 24 Z" fill="${secondary}"/>
     <rect x="55" y="80" width="90" height="8" fill="${secondary}" opacity="0.85"/>
   </svg>`;
