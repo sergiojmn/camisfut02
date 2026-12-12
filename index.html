@@ -373,6 +373,15 @@
     .cat-title{font-size:22px;}
     .drawer{width:100%;}
   }
+
+  /* ---------- OTRAS CAMISETAS (bajo demanda) ---------- */
+  .custom{padding:20px 5vw 70px; border-top:1px solid var(--line);}
+  .custom-box{max-width:760px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:28px 26px 24px;}
+  .custom-box h2{margin:0 0 8px; font-size:30px;}
+  .custom-box h2 span{color:var(--gold);}
+  .custom-box .custom-sub{color:rgba(245,243,234,0.65); font-size:15px; line-height:1.6; margin:0 0 24px;}
+  .custom .text-input{margin-top:0;}
+  .custom-error{display:none; color:#E8746B; font-size:12.5px; margin-top:12px; text-align:center;}
 </style>
 </head>
 <body>
@@ -408,6 +417,72 @@
     <div class="tag" id="secTag"></div><button type="button" class="btn-secondary" id="backBtn" style="display:none;flex:none;padding:10px 16px">← Inicio</button>
   </div>
   <div class="grid" id="grid"></div>
+</section>
+
+<section class="custom" id="otras-camisetas">
+  <div class="custom-box">
+    <h2 class="display">Otras <span>camisetas</span></h2>
+    <p class="custom-sub">¿No encuentras la tuya en el catálogo? Escríbenos cuál buscas, elige talla y personalización, y la añadimos a tu pedido. Te confirmamos disponibilidad por WhatsApp antes de cerrar el pedido.</p>
+
+    <div class="field">
+      <label class="field-label" for="customName">¿Qué camiseta buscas?</label>
+      <input type="text" class="text-input" id="customName" placeholder="Ej.: Inter de Milán local 98/99, selección de Japón visitante…">
+    </div>
+
+    <div class="field">
+      <label class="field-label">Tipo</label>
+      <div class="option-row" id="customTipoOpts">
+        <button type="button" class="opt selected" data-val="normal">Normal</button>
+        <button type="button" class="opt" data-val="retro">Retro</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Versión</label>
+      <div class="option-row" id="customVersionOpts">
+        <button type="button" class="opt selected" data-val="Fan Version">Fan Version</button>
+        <button type="button" class="opt" data-val="Player Version">Player Version</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Talla</label>
+      <div class="option-row" id="customTallaOpts">
+        <button type="button" class="opt" data-val="S">S</button>
+        <button type="button" class="opt selected" data-val="M">M</button>
+        <button type="button" class="opt" data-val="L">L</button>
+        <button type="button" class="opt" data-val="XL">XL</button>
+        <button type="button" class="opt" data-val="XXL">XXL</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">¿Parches?</label>
+      <div class="option-row" id="customParchesOpts">
+        <button type="button" class="opt selected" data-val="no">No</button>
+        <button type="button" class="opt" data-val="si">Sí</button>
+      </div>
+      <input type="text" class="text-input" id="customParchesTexto" placeholder="Escribe qué parches quieres" style="display:none; margin-top:10px;">
+    </div>
+
+    <div class="field">
+      <label class="field-label">¿Nombre y dorsal?</label>
+      <div class="option-row" id="customNombreOpts">
+        <button type="button" class="opt selected" data-val="no">No</button>
+        <button type="button" class="opt" data-val="si">Sí</button>
+      </div>
+      <input type="text" class="text-input" id="customNombreTexto" placeholder="Escribe nombre y número, ej: MESSI 10" style="display:none; margin-top:10px;">
+    </div>
+
+    <div class="modal-price">
+      <span>Precio</span>
+      <span class="amt" id="customPrice">15€</span>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="customAdd" style="flex:1;">Añadir al carrito</button>
+    </div>
+    <div class="custom-error" id="customError"></div>
+  </div>
 </section>
 
 <footer>
@@ -763,12 +838,14 @@ ORDER.forEach(cat=>{
   const names = [...new Set(products.filter(p=>p.cat===cat).map(p=>p.name))];
   mh += `<div class="acc"><button type="button" class="acc-head" data-cat="1">${cat}<span>▾</span></button><div class="acc-body">${names.map(n=>`<button type="button" class="acc-team" data-team="${n}">${n}</button>`).join('')}</div></div>`;
 });
+mh += '<button type="button" class="menu-home" data-custom="1">Otras camisetas</button>';
 document.getElementById('menuList').innerHTML = mh;
 document.getElementById('menuList').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.cat) b.parentElement.classList.toggle('open');
   else if(b.dataset.team){ showTeam(b.dataset.team); closeMenu(); goCatalog(); }
   else if(b.dataset.home){ searchInput.value=''; showHome(); closeMenu(); goCatalog(); }
+  else if(b.dataset.custom){ closeMenu(); document.getElementById('otras-camisetas').scrollIntoView({behavior:'smooth'}); }
 });
 
 /* ---------- BUSCADOR ---------- */
@@ -803,6 +880,7 @@ openCartBtn.addEventListener('click', openDrawer);
 closeCartBtn.addEventListener('click', closeDrawer);
 overlay.addEventListener('click', ()=>{ closeDrawer(); closeModal(); closeMenu(); });
 
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function renderCart(){
   cartCount.textContent = cart.length;
   if(cart.length === 0){
@@ -818,7 +896,7 @@ function renderCart(){
     div.className = 'cart-item';
     div.innerHTML = `
       <div class="cart-item-top">
-        <h4>${item.name}${item.retro ? ' (Retro)' : ''}</h4>
+        <h4>${escapeHtml(item.name)}${item.retro ? ' (Retro)' : ''}</h4>
         <span class="item-price">${item.price}€</span>
       </div>
       <div class="cart-item-details">
@@ -940,6 +1018,60 @@ modalAdd.addEventListener('click', ()=>{
   });
   renderCart();
   closeModal();
+  openDrawer();
+});
+
+
+/* ---------- OTRAS CAMISETAS (bajo demanda) ---------- */
+let customSelection = { tipo:'normal', version:'Fan Version', talla:'M', parches:'no', nombre:'no' };
+function setupCustomOptionGroup(containerId, key){
+  const container = document.getElementById(containerId);
+  container.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      container.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      customSelection[key] = btn.getAttribute('data-val');
+      document.getElementById('customParchesTexto').style.display = customSelection.parches === 'si' ? 'block' : 'none';
+      document.getElementById('customNombreTexto').style.display = customSelection.nombre === 'si' ? 'block' : 'none';
+      updateCustomPrice();
+    });
+  });
+}
+function updateCustomPrice(){
+  document.getElementById('customPrice').textContent = calcPrice({retro: customSelection.tipo === 'retro'}, customSelection) + '€';
+}
+setupCustomOptionGroup('customTipoOpts','tipo');
+setupCustomOptionGroup('customVersionOpts','version');
+setupCustomOptionGroup('customTallaOpts','talla');
+setupCustomOptionGroup('customParchesOpts','parches');
+setupCustomOptionGroup('customNombreOpts','nombre');
+updateCustomPrice();
+
+document.getElementById('customAdd').addEventListener('click', ()=>{
+  const name = document.getElementById('customName').value.trim();
+  const parchesTexto = document.getElementById('customParchesTexto').value.trim();
+  const nombreTexto = document.getElementById('customNombreTexto').value.trim();
+  const errorBox = document.getElementById('customError');
+  errorBox.style.display = 'none';
+  if(!name){ errorBox.textContent = 'Por favor, escribe qué camiseta buscas.'; errorBox.style.display = 'block'; return; }
+  if(customSelection.parches === 'si' && !parchesTexto){ errorBox.textContent = 'Por favor, indica qué parches quieres.'; errorBox.style.display = 'block'; return; }
+  if(customSelection.nombre === 'si' && !nombreTexto){ errorBox.textContent = 'Por favor, indica el nombre y dorsal que quieres.'; errorBox.style.display = 'block'; return; }
+  cart.push({
+    cid: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+    name: 'Otra camiseta: ' + name,
+    retro: customSelection.tipo === 'retro',
+    price: calcPrice({retro: customSelection.tipo === 'retro'}, customSelection),
+    version: customSelection.version,
+    talla: customSelection.talla,
+    parches: customSelection.parches,
+    parchesTexto,
+    nombre: customSelection.nombre,
+    nombreTexto,
+  });
+  document.getElementById('customName').value = '';
+  document.getElementById('customParchesTexto').value = '';
+  document.getElementById('customNombreTexto').value = '';
+  renderCart();
   openDrawer();
 });
 
