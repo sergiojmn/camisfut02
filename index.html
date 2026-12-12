@@ -800,7 +800,9 @@ function calcPrice(product, sel){
 const grid = document.getElementById('grid');
 const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
 const FEATURED = ['Real Madrid','FC Barcelona','Atlético de Madrid','Manchester City','Liverpool','Arsenal','Manchester United','Chelsea','Bayern Múnich','Borussia Dortmund','Paris Saint-Germain','Juventus','Inter de Milán','AC Milan','España','Argentina','Brasil','Francia','Portugal','Inglaterra'];
-const teamKits = n => products.filter(p=>p.name===n);
+const kitOrder = {'Local':0,'Visitante':1,'Tercera':2};
+const seasonOf = p => { const m = (p.meta||'').match(/(\d{2})\/(\d{2})/); if(!m) return -999; const y=parseInt(m[1],10); return y>=50 ? y-100 : y; };
+const teamKits = n => products.filter(p=>p.name===n).sort((a,b)=> seasonOf(b)-seasonOf(a) || (kitOrder[a.kit]??3)-(kitOrder[b.kit]??3));
 function jerseyBox(p){ return `<div class="jersey-wrap">${p.retro ? '<div class="retro-flag">RETRO</div>' : ''}${jerseySvg(p.primary, p.secondary, p.pat, p.c2)}</div>`; }
 function teamCard(n){
   const k = teamKits(n), p = k[0];
