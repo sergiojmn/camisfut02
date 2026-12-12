@@ -584,7 +584,7 @@ const products = [
   { id:9, cat:"Retro", name:"Brasil 2002", meta:"Edición retro", primary:"#FFDF00", secondary:"#009739", retro:true },
   { id:10, cat:"Retro", name:"España 1994", meta:"Edición retro", primary:"#B71C2B", secondary:"#F5F3EA", retro:true },
   { id:11, cat:"Retro", name:"Real Madrid 99/00", meta:"Edición retro 99/00", primary:"#FFFFFF", secondary:"#1A2A5E", retro:true },
-  { id:12, cat:"La Liga", name:"Real Madrid 23/24", meta:"Local 23/24", primary:"#FFFFFF", secondary:"#C9A227", pat:"trim", fixed:true, retro:false },
+  { id:12, cat:"La Liga", name:"Real Madrid", kit:"Local", meta:"Local 23/24", primary:"#FFFFFF", secondary:"#C9A227", pat:"trim", fixed:true, retro:false },
 ];
 
 // Camisetas añadidas por liga / selección (L=La Liga, S=Segunda, P=Premier, I=Serie A, B=Bundesliga, F=Ligue 1, N=Selecciones)
@@ -972,7 +972,7 @@ function openModal(product){
   toggleTextInputs();
   document.getElementById('modalError').style.display = 'none';
 
-  modalTitle.textContent = product.name + (product.kit ? ' · ' + product.kit : '');
+  modalTitle.textContent = product.name + ' · ' + product.meta;
   modalSub.textContent = product.meta + (product.retro ? ' · Edición retro, precio fijo' : ' · Player version, parches y dorsal suman precio');
   updateModalPrice();
   modalOverlay.classList.add('open');
@@ -1006,7 +1006,7 @@ modalAdd.addEventListener('click', ()=>{
   }
   cart.push({
     cid: Date.now() + '-' + Math.random().toString(36).slice(2,7),
-    name: currentProduct.name + (currentProduct.kit ? ' · ' + currentProduct.kit : ''),
+    name: currentProduct.name + ' · ' + currentProduct.meta,
     retro: currentProduct.retro,
     price: calcPrice(currentProduct, selection),
     version: selection.version,
